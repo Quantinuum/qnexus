@@ -14,7 +14,9 @@ backendConfigMap = {
     },
     "Helios-1E": {
         "type": "Emulator",
-        "getConfig": lambda: qnx.models.HeliosEmulatorConfig(),
+        "getConfig": lambda: qnx.models.HeliosConfig(
+            system_name="Helios-1E", emulator_config=qnx.models.HeliosEmulatorConfig()
+        ),
     },
     "Helios-1E-lite": {
         "type": "Emulator",
