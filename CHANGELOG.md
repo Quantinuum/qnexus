@@ -2,6 +2,14 @@
 
 # `qnexus` Release Notes
 
+## v0.52.0 (2026-11-30)
+
+
+### Added
+
+- Support uploading hugr from bytes (#377).
+
+
 ## v0.51.4 (2026-11-09)
 
 ### Fixed

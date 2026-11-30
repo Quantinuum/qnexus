@@ -4396,7 +4396,7 @@ wheels = [
 
 [[package]]
 name = "qnexus"
-version = "0.51.4"
+version = "0.52.0"
 source = { editable = "." }
 dependencies = [
     { name = "click" },
