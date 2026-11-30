@@ -60,10 +60,8 @@ __all__ = [
     "AerUnitaryConfig",
     "BackendConfig",
     "SeleneConfig",
-    "BraketConfig",
     "ClassicalReplaySimulator",
     "CoinflipSimulator",
-    "IBMQConfig",
     "IBMQEmulatorConfig",
     "MatrixProductStateSimulator",
     "QuantinuumConfig",
@@ -91,8 +89,6 @@ class CredentialIssuer(str, Enum):
     """An Issuer of credentials."""
 
     QUANTINUUM = "Quantinuum"
-    QISKIT = "Qiskit"
-    BRAKET = "Braket"
 
 
 class Credential(BaseModel):
@@ -247,9 +243,7 @@ class IssuerEnum(str, Enum):
     """Backend issuers in Nexus."""
 
     QUANTINUUM = "QUANTINUUM"
-    IBMQ = "IBMQ"
     QISKIT = "QISKIT"
-    BRAKET = "BRAKET"
     QULACS = "QULACS"
 
 
@@ -259,8 +253,6 @@ def issuer_enum_to_config_str(issuer: IssuerEnum) -> list[str]:
     match issuer:
         case IssuerEnum.QUANTINUUM:
             return ["QuantinuumConfig"]
-        case IssuerEnum.IBMQ:
-            return ["IBMQConfig"]
         case IssuerEnum.QISKIT:
             return [
                 "IBMQEmulatorConfig",
@@ -270,8 +262,6 @@ def issuer_enum_to_config_str(issuer: IssuerEnum) -> list[str]:
             ]
         case IssuerEnum.QULACS:
             return ["QulacsConfig"]
-        case IssuerEnum.BRAKET:
-            return ["BraketConfig"]
         case _:
             assert_never(issuer)
 
