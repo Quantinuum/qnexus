@@ -860,7 +860,6 @@ def compile(
     project: ProjectRef | None = None,
     properties: PropertiesDict | None = None,
     optimisation_level: int = 2,
-    credential_name: str | None = None,
     user_group: str | None = None,
     hypertket_config: HyperTketConfig | None = None,
     timeout: float | None = 300.0,
