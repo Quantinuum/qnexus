@@ -23,7 +23,6 @@ from qnexus import context, filesystem
 from qnexus.client import (
     auth,
     circuits,
-    credentials,
     devices,
     gpu_decoder_configs,
     hugr,
@@ -56,7 +55,6 @@ __all__ = [
     "roles",
     "auth",
     "circuits",
-    "credentials",
     "devices",
     "hugr",
     "qir",

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import datetime
 from enum import Enum
 from logging import getLogger
 from typing import Literal, Optional, Union
@@ -85,37 +84,6 @@ __all__ = [
     "HeliosCustomErrorModel",
     "HeliosErrorParams",
 ]
-
-
-class CredentialIssuer(str, Enum):
-    """An Issuer of credentials."""
-
-    QUANTINUUM = "Quantinuum"
-    QISKIT = "Qiskit"
-    BRAKET = "Braket"
-
-
-class Credential(BaseModel):
-    """A saved credential for a backend provider/issuer."""
-
-    name: str
-    backend_issuer: CredentialIssuer
-    is_default_for_issuer: bool
-    submitted_time: datetime
-    id: str
-
-    def df(self) -> pd.DataFrame:
-        """Convert to a pandas DataFrame."""
-        return pd.DataFrame(
-            {
-                "name": self.name,
-                "issuer": self.backend_issuer,
-                "is_default_for_issuer": self.is_default_for_issuer,
-                "created": self.submitted_time,
-                "id": self.id,
-            },
-            index=[0],
-        )
 
 
 class Device(BaseModel):
@@ -247,9 +215,7 @@ class IssuerEnum(str, Enum):
     """Backend issuers in Nexus."""
 
     QUANTINUUM = "QUANTINUUM"
-    IBMQ = "IBMQ"
     QISKIT = "QISKIT"
-    BRAKET = "BRAKET"
     QULACS = "QULACS"
 
 
@@ -259,8 +225,6 @@ def issuer_enum_to_config_str(issuer: IssuerEnum) -> list[str]:
     match issuer:
         case IssuerEnum.QUANTINUUM:
             return ["QuantinuumConfig"]
-        case IssuerEnum.IBMQ:
-            return ["IBMQConfig"]
         case IssuerEnum.QISKIT:
             return [
                 "IBMQEmulatorConfig",
@@ -270,8 +234,6 @@ def issuer_enum_to_config_str(issuer: IssuerEnum) -> list[str]:
             ]
         case IssuerEnum.QULACS:
             return ["QulacsConfig"]
-        case IssuerEnum.BRAKET:
-            return ["BraketConfig"]
         case _:
             assert_never(issuer)
 

@@ -860,7 +860,6 @@ def compile(
     project: ProjectRef | None = None,
     properties: PropertiesDict | None = None,
     optimisation_level: int = 2,
-    credential_name: str | None = None,
     user_group: str | None = None,
     hypertket_config: HyperTketConfig | None = None,
     timeout: float | None = 300.0,
@@ -890,7 +889,6 @@ def compile(
         project=project,
         properties=properties,
         optimisation_level=optimisation_level,
-        credential_name=credential_name,
         user_group=user_group,
         hypertket_config=hypertket_config,
     )
@@ -963,7 +961,6 @@ def execute(
         wasm_module=wasm_module,
         gpu_decoder_config=gpu_decoder_config,
         language=language,
-        credential_name=credential_name,
         user_group=user_group,
         target_region=target_region,
         max_cost=max_cost,

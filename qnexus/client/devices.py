@@ -7,7 +7,6 @@ from qnexus.client import get_nexus_client
 from qnexus.exceptions import ResourceFetchFailed
 from qnexus.models import (
     BackendConfig,
-    Credential,
     Device,
     IssuerEnum,
     QuantinuumConfig,
@@ -36,10 +35,6 @@ class Params(DevicesFilter):
 def get_all(
     issuers: list[IssuerEnum] | None = None,
     aws_region: str | None = None,
-    ibm_instance: str | None = None,
-    ibm_region: str | None = None,
-    credentials: list[Credential] | None = None,
-    credential_names: list[str] | None = None,
     nexus_hosted: bool | None = None,
 ) -> DataframableList[Device]:
     """Get all available devices.
@@ -66,10 +61,6 @@ def get_all(
     params = Params(
         backend=issuer_config_names if issuer_config_names else None,
         region=aws_region,
-        ibm_instance=ibm_instance,
-        ibm_region=ibm_region,
-        credential_ids=[cred.id for cred in credentials] if credentials else None,
-        credential_names=credential_names,
         is_local=nexus_hosted,
     ).model_dump(by_alias=True, exclude_unset=True, exclude_none=True)
 

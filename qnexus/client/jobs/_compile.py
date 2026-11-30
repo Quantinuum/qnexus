@@ -39,7 +39,6 @@ def start_compile_job(
     project: ProjectRef | None = None,
     properties: PropertiesDict | None = None,
     optimisation_level: int = 2,
-    credential_name: str | None = None,
     user_group: str | None = None,
     hypertket_config: HyperTketConfig | None = None,
     skip_intermediate_circuits: bool = True,
@@ -86,7 +85,6 @@ def start_compile_job(
                 if hypertket_config is not None
                 else None,
                 "optimisation_level": optimisation_level,
-                "credential_name": credential_name,
                 "items": [
                     {
                         "program_id": program_id,

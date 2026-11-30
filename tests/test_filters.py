@@ -7,7 +7,6 @@ from qnexus.models.annotations import Annotations, PropertiesDict
 from qnexus.models.filters import (
     ArchivedFilter,
     CreatorFilter,
-    CredentialsFilter,
     DevicesFilter,
     JobStatusFilter,
     JobTypeFilter,
@@ -31,7 +30,6 @@ def test_all_filter_serialisation() -> None:
     class Params(
         ArchivedFilter,
         CreatorFilter,
-        CredentialsFilter,
         DevicesFilter,
         NameFilter,
         JobStatusFilter,
