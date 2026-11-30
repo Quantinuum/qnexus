@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import datetime
 from enum import Enum
 from logging import getLogger
 from typing import Literal, Optional, Union
@@ -60,8 +59,10 @@ __all__ = [
     "AerUnitaryConfig",
     "BackendConfig",
     "SeleneConfig",
+    "BraketConfig",
     "ClassicalReplaySimulator",
     "CoinflipSimulator",
+    "IBMQConfig",
     "IBMQEmulatorConfig",
     "MatrixProductStateSimulator",
     "QuantinuumConfig",
@@ -83,35 +84,6 @@ __all__ = [
     "HeliosCustomErrorModel",
     "HeliosErrorParams",
 ]
-
-
-class CredentialIssuer(str, Enum):
-    """An Issuer of credentials."""
-
-    QUANTINUUM = "Quantinuum"
-
-
-class Credential(BaseModel):
-    """A saved credential for a backend provider/issuer."""
-
-    name: str
-    backend_issuer: CredentialIssuer
-    is_default_for_issuer: bool
-    submitted_time: datetime
-    id: str
-
-    def df(self) -> pd.DataFrame:
-        """Convert to a pandas DataFrame."""
-        return pd.DataFrame(
-            {
-                "name": self.name,
-                "issuer": self.backend_issuer,
-                "is_default_for_issuer": self.is_default_for_issuer,
-                "created": self.submitted_time,
-                "id": self.id,
-            },
-            index=[0],
-        )
 
 
 class Device(BaseModel):

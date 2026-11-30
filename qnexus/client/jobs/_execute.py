@@ -65,7 +65,6 @@ def start_execute_job(
     project: ProjectRef | None = None,
     valid_check: bool = True,
     language: Language = Language.AUTO,
-    credential_name: str | None = None,
     wasm_module: WasmModuleRef | None = None,
     gpu_decoder_config: GpuDecoderConfigRef | None = None,
     user_group: str | None = None,
@@ -150,7 +149,6 @@ def start_execute_job(
                 "gpu_decoder_config_id": (
                     str(gpu_decoder_config.id) if gpu_decoder_config else None
                 ),
-                "credential_name": credential_name,
                 "compiler_version": compiler_version,
                 "items": items,
             },

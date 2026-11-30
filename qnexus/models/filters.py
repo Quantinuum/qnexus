@@ -8,7 +8,7 @@ from typing import Annotated, Literal, OrderedDict, Union
 
 from pydantic import BaseModel, ConfigDict, Field, field_serializer
 
-from qnexus.models import CredentialIssuer, JobStatusEnum
+from qnexus.models import JobStatusEnum
 from qnexus.models.annotations import PropertiesDict
 from qnexus.models.references import JobType, ProjectRef
 from qnexus.models.scope import ScopeFilterEnum
@@ -308,12 +308,6 @@ class DevicesFilter(BaseModel):
     credential_ids: list[str] | None = None
     credential_names: list[str] | None = None
     is_local: bool | None = None
-
-
-class CredentialsFilter(BaseModel):
-    """Filter for credentials."""
-
-    issuer: CredentialIssuer | str | None = None
 
 
 class ScopeFilter(BaseModel):

@@ -7,7 +7,6 @@ from qnexus.client import get_nexus_client
 from qnexus.exceptions import ResourceFetchFailed
 from qnexus.models import (
     BackendConfig,
-    Credential,
     Device,
     IssuerEnum,
     QuantinuumConfig,
