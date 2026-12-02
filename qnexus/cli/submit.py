@@ -14,7 +14,7 @@ from .devices import backendConfigMap
 
 # mock project for testing
 qnx.context.set_active_project_token(
-    qnx.projects.get(id="91199097-4aeb-4d52-9e67-1b6a0c5b0493")
+    qnx.projects.get(id="654b2d91-f168-4eaa-b7b5-5a0f48d7f11b")
 )
 
 
@@ -99,4 +99,4 @@ def submit(
         )
 
     click.echo("✅ Job successfully submitted.")
-    click.echo(f"🔗 https://nexus.quantinuum.com/jobs/{job_ref.id}")
+    click.echo(f"🔗 https://dev.myqos.com/jobs/{job_ref.id}")

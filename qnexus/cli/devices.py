@@ -26,7 +26,7 @@ backendConfigMap = {
         "type": "Simulator",
         "getConfig": lambda: qnx.models.SelenePlusConfig(),
     },
-    "Selene": {"type": "simulator", "getConfig": lambda: qnx.models.SeleneConfig()},
+    "Selene": {"type": "Simulator", "getConfig": lambda: qnx.models.SeleneConfig()},
 }
 
 
