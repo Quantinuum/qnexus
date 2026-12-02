@@ -9,13 +9,14 @@ from tabulate import tabulate
 
 import qnexus as qnx
 
+from ..config import Config
 from .compile import _compile
 from .devices import backendConfigMap
 
 # mock project for testing
-qnx.context.set_active_project_token(
-    qnx.projects.get(id="654b2d91-f168-4eaa-b7b5-5a0f48d7f11b")
-)
+# qnx.context.set_active_project_token(
+#     qnx.projects.get(id="654b2d91-f168-4eaa-b7b5-5a0f48d7f11b")
+# )
 
 
 @click.command()
@@ -99,4 +100,4 @@ def submit(
         )
 
     click.echo("✅ Job successfully submitted.")
-    click.echo(f"🔗 https://dev.myqos.com/jobs/{job_ref.id}")
+    click.echo(f"🔗 {Config.url}/jobs/{job_ref.id}")
