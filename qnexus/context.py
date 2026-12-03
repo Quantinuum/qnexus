@@ -223,7 +223,7 @@ def using_project(project: ProjectRef) -> Generator[None, None, None]:
     try:
         yield
     finally:
-        return _QNEXUS_PROJECT.reset(token)
+        _QNEXUS_PROJECT.reset(token)
 
 
 @contextmanager
