@@ -1,22 +1,52 @@
 """CLI for qnexus."""
 
 from typing import Literal
+from uuid import UUID
 
 import click
 from colorama import Style
+from guppylang.defs import GuppyFunctionDefinition
 from halo import Halo
 from tabulate import tabulate
 
 import qnexus as qnx
+from qnexus.cli.utils import get_file_contents
+from qnexus.models.builder import Job, JobItem, Program
+from qnexus.models.references import HUGRRef
 
-from ..config import Config
-from .compile import _compile
+from ..config import CONFIG
 from .devices import backendConfigMap
 
-# mock project for testing
-# qnx.context.set_active_project_token(
-#     qnx.projects.get(id="654b2d91-f168-4eaa-b7b5-5a0f48d7f11b")
-# )
+active_project = qnx.projects.get_active_project()
+
+
+def submitJob(job: Job):
+
+    with Halo(text="Uploading program(s)...", spinner="dots"):
+        uploaded_programs: dict[UUID, HUGRRef] = {}
+        for item in job.items:
+            if item.program.builder_id in list(uploaded_programs.keys()):
+                pass
+            else:
+                ref = qnx.hugr.upload(
+                    hugr_package=item.program.guppy.compile(),
+                    name=item.program.name,
+                )
+                uploaded_programs[item.program.builder_id] = ref
+                item.program.ref = ref
+
+    with Halo(text="Submitting job...", spinner="dots"):
+        n_shots = [i.n_shots for i in job.items]
+        n_qubits = [i.n_qubits for i in job.items]
+
+        return qnx.start_execute_job(
+            name=job.name,
+            programs=[item.program.ref for item in job.items],
+            n_shots=n_shots,
+            n_qubits=n_qubits,
+            max_cost=job.max_cost,
+            backend_config=job.backend_config,
+        )
 
 
 @click.command()
@@ -36,6 +66,7 @@ from .devices import backendConfigMap
     "--qubits", "--q", default=8, show_default=True, help="Expected qubit allocation."
 )
 @click.option("--backend", "--b", default="Selene")
+@click.option("--project", "--p", default=active_project.id if active_project else None)
 @click.option("--noverify", "--nv", flag_value=True, default=False)
 def submit(
     input: str,
@@ -43,6 +74,7 @@ def submit(
     maxcost: int,
     shots: int,
     qubits: int,
+    project: UUID,
     backend: Literal[
         "Helios-1", "Helios-1SC", "Helios-1E", "Helios-1E-lite", "SelenePlus", "Selene"
     ],
@@ -50,54 +82,94 @@ def submit(
 ) -> None:
     """Run a program"""
 
+    contents = get_file_contents(input)
+
+    if contents.main is None:
+        raise Exception("No main function found.")
+
     name = name or input
 
-    backendDef = backendConfigMap[backend]
-    config = backendDef["getConfig"]()
+    config = backendConfigMap[backend]["getConfig"]()
 
-    current_project = qnx.context.get_active_project()
+    mode = "simple" if isinstance(contents.main, GuppyFunctionDefinition) else "builder"
+
+    if mode == "simple":
+        builder_def: Job = Job(
+            name=name,
+            project=project,
+            backend_config=config,
+            max_cost=maxcost,
+            items=[
+                JobItem(
+                    program=Program(guppy=contents.main, name=input),
+                    n_shots=shots,
+                    n_qubits=qubits,
+                ),
+            ],
+        )
+    else:
+        builder_def: Job = contents.main()
+
+    if backend:
+        builder_def.backend_config = config
+
+    if maxcost:
+        builder_def.max_cost = maxcost
+
+    if name:
+        builder_def.name = name
+
+    job = builder_def
+
+    if project:
+        qnx.context.set_active_project(qnx.projects.get(id=project))
+
+    if qnx.context.get_active_project() is None:
+        raise Exception("No project set")
 
     if not noverify:
         click.echo("\n")
-        click.echo("This will:")
-        click.echo(f"1. Compile {input}")
-        click.echo(f"2. Upload {input}.hugr to Nexus")
-        click.echo("3. Submit the following job to Nexus:")
+        click.echo(f"With file {input}: submit the following job to Nexus:")
         click.echo(
             tabulate(
                 [
-                    [
-                        Style.DIM + "Project",
-                        Style.NORMAL + current_project.annotations.name,
-                    ],
-                    [Style.DIM + "Job Name", Style.NORMAL + name],
-                    [Style.DIM + "Qubits", Style.NORMAL + str(qubits)],
-                    [Style.DIM + "Shots", Style.NORMAL + str(shots)],
-                    [
-                        Style.DIM + "Device",
-                        Style.NORMAL + f"{backend} ({backendDef['type']})",
-                    ],
-                    [Style.DIM + "Max Cost", Style.NORMAL + f"{maxcost} HQC(s)"],
+                    c
+                    for c in [
+                        [
+                            Style.DIM + "Project",
+                            Style.NORMAL
+                            + qnx.context.get_active_project().annotations.name,
+                        ],
+                        [Style.DIM + "Job Name", Style.NORMAL + job.name],
+                        [
+                            Style.DIM + "Number of Items",
+                            Style.NORMAL + str(len(job.items)),
+                        ],
+                        [
+                            Style.DIM + "Qubits",
+                            Style.NORMAL + str(job.items[0].n_qubits),
+                        ]
+                        if mode == "simple"
+                        else None,
+                        [Style.DIM + "Shots", Style.NORMAL + str(job.items[0].n_shots)]
+                        if mode == "simple"
+                        else None,
+                        [
+                            Style.DIM + "Device",
+                            Style.NORMAL + f"{job.backend_config.type}",
+                        ],
+                        [
+                            Style.DIM + "Max Cost",
+                            Style.NORMAL + f"{job.max_cost} HQC(s)",
+                        ],
+                    ]
+                    if c is not None
                 ]
             )
         )
         click.confirm("Accept?", abort=True)
 
-    with Halo(spinner="dots"):
-        d_bytes = _compile(input)
+        job_ref = submitJob(job)
 
-    with Halo(text="Uploading program...", spinner="dots"):
-        hugr_ref = qnx.hugr.upload(hugr_package=d_bytes, name=input)
-
-    with Halo(text="Submitting job...", spinner="dots"):
-        job_ref = qnx.start_execute_job(
-            name=name,
-            programs=[hugr_ref],
-            n_shots=[shots],
-            n_qubits=qubits,
-            max_cost=maxcost,
-            backend_config=config,
-        )
-
-    click.echo("✅ Job successfully submitted.")
-    click.echo(f"🔗 {Config.url}/jobs/{job_ref.id}")
+        click.echo("✅ Job successfully submitted.")
+        click.echo(f"🔗 {CONFIG.url}/jobs/{job_ref.id}")
