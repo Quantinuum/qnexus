@@ -3,6 +3,7 @@
 from typing import Any
 
 import click
+from halo import Halo
 
 from ..client import auth as _auth
 
@@ -10,7 +11,8 @@ from ..client import auth as _auth
 @click.command()
 def login(**kwargs: Any) -> None:
     """Log in to quantinuum nexus using your web browser."""
-    click.echo(_auth.login(**kwargs))  # type: ignore[func-returns-value]
+    with Halo(spinner="dots"):
+        click.echo(_auth.login(**kwargs))  # type: ignore[func-returns-value]
 
 
 @click.command()
