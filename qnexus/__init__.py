@@ -33,6 +33,7 @@ from qnexus.client import (
     results,
     roles,
     teams,
+    uploads,
     users,
     wasm_modules,
 )
@@ -63,6 +64,7 @@ __all__ = [
     "projects",
     "quotas",
     "teams",
+    "uploads",
     "compile",
     "execute",
     "users",
