@@ -2,6 +2,7 @@
 
 import json
 from typing import Optional
+from uuid import UUID
 
 
 class AuthenticationError(Exception):
@@ -56,6 +57,18 @@ class ResourceCreateFailed(Exception):
             f"{self.status_code}, message: {self.message}"
         )
         super().__init__(self.err)
+
+
+class UploadTransferFailed(Exception):
+    """Raised when transfer of a reserved upload fails or its outcome is unknown."""
+
+    def __init__(
+        self, *, upload_id: UUID, message: str, status_code: int | None = None
+    ) -> None:
+        self.upload_id = upload_id
+        self.status_code = status_code
+        status = f" (HTTP {status_code})" if status_code is not None else ""
+        super().__init__(f"Upload {upload_id}{status}: {message}")
 
 
 class ResourceDeleteFailed(Exception):
